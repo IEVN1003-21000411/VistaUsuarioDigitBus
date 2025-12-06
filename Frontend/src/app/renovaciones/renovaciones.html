@@ -1,0 +1,256 @@
+<div class="page">
+  <main class="container">
+    <div class="intro">
+      <h1>
+        Trámite de <span class="accent">{{ accionTitle }}</span>
+      </h1>
+      <p class="hint">
+        Selecciona el tipo de beneficio que deseas <b>{{ accionTitle }}</b>
+      </p>
+    </div>
+
+    <div class="grid">
+      <!-- Columna izquierda: selección -->
+      <section class="selector">
+        <label class="label">¿Qué deseas hacer?</label>
+        <div class="select-wrap">
+          <select [(ngModel)]="accion" (ngModelChange)="onAccionChange()">
+            <option value="">Ninguno</option>
+            <option value="renovacion">Renovación</option>
+            <option value="extravio">Extravío</option>
+          </select>
+          <span class="chev">▾</span>
+        </div>
+
+        <div class="cards">
+          <button
+            class="card"
+            [ngClass]="{
+              active: tipoSeleccionado === 'estudiante',
+              disabled: accion === 'renovacion' && tipoSeleccionado !== 'estudiante'
+            }"
+            (click)="pickTipo('estudiante')"
+          >
+            Estudiantes
+          </button>
+
+          <button
+            class="card"
+            [ngClass]="{
+              active: tipoSeleccionado === 'tercera',
+              disabled: accion === 'renovacion'
+            }"
+            (click)="pickTipo('tercera')"
+          >
+            Personas de la tercera edad
+          </button>
+
+          <button
+            class="card"
+            [ngClass]="{
+              active: tipoSeleccionado === 'discapacidad',
+              disabled: accion === 'renovacion'
+            }"
+            (click)="pickTipo('discapacidad')"
+          >
+            Personas con discapacidad
+          </button>
+
+          <button
+            class="card"
+            [ngClass]="{
+              active: tipoSeleccionado === 'general',
+              disabled: accion === 'renovacion'
+            }"
+            (click)="pickTipo('general')"
+          >
+            General
+          </button>
+        </div>
+
+        <p *ngIf="accion === 'renovacion'" class="note">
+          * La renovación solo aplica para <b>Tarjeta Estudiante</b>.
+        </p>
+      </section>
+
+      <!-- Columna derecha: panel de documentos -->
+      <section class="panel" *ngIf="accion && tipoSeleccionado" (click)="onPanelClick($event)">
+        <div class="panel-content">
+          <h3>Documentación requerida para {{ panelTitle }}</h3>
+
+          <!-- Renovación -->
+          <ng-container *ngIf="accion === 'renovacion'; else extravioTpl">
+            <div class="field">
+              <label>Comprobante (pago/inscripción vigentes)</label>
+              <input
+                #fileInput_comprobante
+                id="file-comprobante"
+                style="display: none;"
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf"
+                (change)="onFileChange($event, 'comprobante')"
+              />
+              <button type="button" class="file-btn" (click)="fileInput_comprobante.click()">
+                Seleccionar archivo
+              </button>
+              <small>Formato JPG/PNG/PDF — máx 2MB</small>
+            </div>
+          </ng-container>
+
+          <!-- Extravío -->
+          <ng-template #extravioTpl>
+            <ng-container *ngIf="tipoSeleccionado === 'general'; else noGeneralTpl">
+              <div class="field">
+                <label>Voucher</label>
+                <input
+                  #fileInput_voucher
+                  id="file-voucher"
+                  style="display: none;"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  (change)="onFileChange($event, 'voucher')"
+                />
+                <button type="button" class="file-btn" (click)="fileInput_voucher.click()">
+                  Seleccionar archivo
+                </button>
+                <small>Voucher de pago del Pagobus</small>
+              </div>
+            </ng-container>
+
+            <ng-template #noGeneralTpl>
+              <ng-container *ngIf="tipoSeleccionado === 'discapacidad'; else otrosTiposTpl">
+                <div class="field">
+                  <label>Documento del DIF / constancia médica</label>
+                  <input
+                    #fileInput_comprobante
+                    id="file-comprobante-disc"
+                    style="display: none;"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    (change)="onFileChange($event, 'comprobante')"
+                  />
+                  <button type="button" class="file-btn" (click)="fileInput_comprobante.click()">
+                    Seleccionar archivo
+                  </button>
+                </div>
+                <div class="field">
+                  <label>Identificación oficial</label>
+                  <input
+                    #fileInput_identificacion
+                    id="file-identificacion-disc"
+                    style="display: none;"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    (change)="onFileChange($event, 'identificacion')"
+                  />
+                  <button type="button" class="file-btn" (click)="fileInput_identificacion.click()">
+                    Seleccionar archivo
+                  </button>
+                </div>
+                <div class="field">
+                  <label>Foto reciente (tipo pasaporte)</label>
+                  <input
+                    #fileInput_foto
+                    id="file-foto-disc"
+                    style="display: none;"
+                    type="file"
+                    accept=".jpg,.jpeg,.png"
+                    (change)="onFileChange($event, 'foto')"
+                  />
+                  <button type="button" class="file-btn" (click)="fileInput_foto.click()">
+                    Seleccionar archivo
+                  </button>
+                  <small>Formato JPG o PNG — máx 2MB</small>
+                </div>
+              </ng-container>
+
+              <ng-template #otrosTiposTpl>
+                <div class="field">
+                  <label>Comprobante</label>
+                  <input
+                    #fileInput_comprobante_otros
+                    id="file-comprobante-otros"
+                    style="display: none;"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    (change)="onFileChange($event, 'comprobante')"
+                  />
+                  <button type="button" class="file-btn" (click)="fileInput_comprobante_otros.click()">
+                    Seleccionar archivo
+                  </button>
+                </div>
+                <div class="field">
+                  <label>Identificación oficial</label>
+                  <input
+                    #fileInput_identificacion_otros
+                    id="file-identificacion-otros"
+                    style="display: none;"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    (change)="onFileChange($event, 'identificacion')"
+                  />
+                  <button type="button" class="file-btn" (click)="fileInput_identificacion_otros.click()">
+                    Seleccionar archivo
+                  </button>
+                </div>
+                <div class="field">
+                  <label>Foto reciente (tipo pasaporte)</label>
+                  <input
+                    #fileInput_foto_otros
+                    id="file-foto-otros"
+                    style="display: none;"
+                    type="file"
+                    accept=".jpg,.jpeg,.png"
+                    (change)="onFileChange($event, 'foto')"
+                  />
+                  <button type="button" class="file-btn" (click)="fileInput_foto_otros.click()">
+                    Seleccionar archivo
+                  </button>
+                  <small>Formato JPG o PNG — máx 2MB</small>
+                </div>
+              </ng-template>
+            </ng-template>
+          </ng-template>
+
+          <div class="field">
+            <label>Sucursal de entrega</label>
+            <div class="select-wrap light">
+              <select [(ngModel)]="sucursal">
+                <option value="">Seleccione sucursal</option>
+                <option *ngFor="let s of sucursales" [value]="s">
+                  {{ s }}
+                </option>
+              </select>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+
+          <button class="btn" [disabled]="enviando" (click)="enviar()">
+            {{ enviando ? 'Enviando...' : 'Enviar documentos' }}
+          </button>
+
+          <ul *ngIf="documentos.length" class="files-list">
+            <li *ngFor="let d of documentos">
+              <span class="dot"></span>
+              {{ d.nombre }} <em>({{ d.tipo }})</em>
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel-art" aria-hidden="true"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ====================== -->
+  <!--  MODAL DE CONFIRMACIÓN -->
+  <!-- ====================== -->
+  <div class="custom-modal-overlay" *ngIf="showModal">
+    <div class="custom-modal-content">
+      <h4>{{ modalTitle }}</h4>
+      <p>{{ modalMessage }}</p>
+      <button (click)="closeModal()">Aceptar</button>
+    </div>
+  </div>
+
+</div>
